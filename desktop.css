@@ -1,0 +1,544 @@
+@charset "UTF-8";
+/**
+ * ============================================================================
+ * AIZENGRAM - ELITE DESKTOP ARCHITECTURE (V6.1 REFINED)
+ * ============================================================================
+ * Description: High-performance desktop override stylesheet.
+ * Features: Hardware-accelerated keyframes, glassmorphism, borderless UI,
+ * centered profile actions, and advanced grid routing.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   01. DESKTOP-SPECIFIC VARIABLES & OVERRIDES
+   ============================================================================ */
+:root {
+    /* Enhanced Desktop Typography */
+    --desktop-font-base: 16px;
+    --desktop-radius-huge: 24px;
+    
+    /* Premium Shadows for Borderless UI */
+    --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+    --shadow-glow: 0 0 25px rgba(0, 149, 246, 0.4);
+    --shadow-inner: inset 0 2px 10px rgba(0, 0, 0, 0.03);
+    
+    /* Animation Timings */
+    --bezier-snappy: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --bezier-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+    --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 0 30px rgba(29, 155, 240, 0.5);
+    --shadow-inner: inset 0 2px 10px rgba(255, 255, 255, 0.02);
+}
+
+/* ============================================================================
+   02. BORDERLESS APP CONTAINER & DESKTOP GRID
+   ============================================================================ */
+body {
+    background-color: #e6ecf0;
+    background-image: radial-gradient(#d1d8e0 1px, transparent 1px);
+    background-size: 24px 24px;
+    padding: 2vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+}
+
+[data-theme="dark"] body {
+    background-color: #050505;
+    background-image: radial-gradient(#1a1a1a 1px, transparent 1px);
+}
+
+#app-container {
+    /* Grid Hijack */
+    display: grid !important;
+    grid-template-columns: 80px 400px 1fr;
+    grid-template-rows: 100%;
+    grid-template-areas: "nav sidebar main";
+    
+    /* Dimensions & Borderless Setup */
+    width: 100%;
+    max-width: 1800px;
+    height: 94vh;
+    border-radius: var(--desktop-radius-huge);
+    border: none !important; /* NUKE BORDERS */
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+    transform: translateZ(0); /* Hardware acceleration */
+    animation: appEntrance 0.8s var(--bezier-snappy) forwards;
+}
+
+/* Strip all internal borders for the clean look */
+.search-bar-container,
+.chat-header,
+.chat-input-area,
+.profile-header,
+.profile-stats-row,
+.edit-profile-section,
+.settings-header,
+.settings-item {
+    border: none !important;
+}
+
+/* ============================================================================
+   03. DESKTOP NAVIGATION (LEFT RAIL)
+   ============================================================================ */
+#bottom-nav {
+    grid-area: nav;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-surface-alt);
+    padding-top: 40px;
+    gap: 20px;
+    position: relative;
+    z-index: 100;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.02);
+}
+
+.nav-item {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    color: var(--text-tertiary);
+    transition: all 0.3s var(--bezier-snappy);
+    position: relative;
+}
+
+.nav-item:hover {
+    background-color: var(--bg-app);
+    color: var(--brand-primary);
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px rgba(0, 149, 246, 0.15);
+}
+
+.nav-item.active {
+    background-color: var(--brand-primary);
+    color: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-glow);
+    transform: scale(1.05);
+}
+
+/* Desktop Tooltips for Nav */
+.nav-item::after {
+    content: attr(aria-label);
+    position: absolute;
+    left: 80px;
+    background-color: var(--text-primary);
+    color: var(--bg-app);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-15px) scale(0.9);
+    transition: all 0.2s var(--bezier-snappy);
+    z-index: 200;
+    box-shadow: var(--shadow-float);
+}
+
+.nav-item:hover::after {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+}
+
+/* ============================================================================
+   04. DESKTOP SIDEBAR (INBOX & SEARCH)
+   ============================================================================ */
+#chats-screen,
+#search-screen {
+    grid-area: sidebar;
+    display: flex !important;
+    position: relative;
+    background-color: var(--bg-app);
+    z-index: 40;
+    box-shadow: 5px 0 25px rgba(0,0,0,0.03);
+}
+
+#search-screen {
+    z-index: 45; /* Overlays chats when search is clicked */
+}
+
+/* Search Bar Premium Overrides */
+.search-bar {
+    height: 50px;
+    border-radius: 25px;
+    background-color: var(--bg-surface-alt) !important;
+    box-shadow: var(--shadow-inner);
+    transition: all 0.3s ease;
+}
+
+.search-bar:focus {
+    background-color: var(--bg-app) !important;
+    box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.2), var(--shadow-float) !important;
+    transform: translateY(-2px);
+}
+
+/* Inbox User Item Hover Animations */
+.user-list-item {
+    margin: 8px 16px;
+    border-radius: 16px;
+    padding: 16px;
+    background-color: transparent;
+    transition: all 0.3s var(--bezier-snappy);
+    position: relative;
+    overflow: hidden;
+}
+
+.user-list-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background-color: var(--brand-primary);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    transform-origin: center;
+    border-radius: 4px;
+}
+
+.user-list-item:hover {
+    background-color: var(--bg-surface-alt);
+    transform: translateX(5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+}
+
+.user-list-item:hover::before {
+    transform: scaleY(0.6);
+}
+
+.user-list-item .avatar {
+    width: 60px;
+    height: 60px;
+    transition: transform 0.4s var(--bezier-snappy);
+}
+
+.user-list-item:hover .avatar {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+/* ============================================================================
+   05. MAIN WINDOW (ACTIVE CHAT & PROFILE)
+   ============================================================================ */
+#active-chat-screen,
+#profile-screen,
+#public-profile-screen {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: var(--bg-surface-alt);
+    z-index: 30;
+}
+
+/* Glassmorphism Headers */
+.chat-header,
+.public-profile-header {
+    height: 90px;
+    padding: 0 40px;
+    background-color: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.03);
+    z-index: 50;
+}
+
+[data-theme="dark"] .chat-header {
+    background-color: rgba(30, 30, 30, 0.7) !important;
+}
+
+.back-to-chats-btn {
+    display: none !important; /* Not needed on desktop */
+}
+
+/* Chat Background Matrix */
+.chat-messages-area {
+    padding: 40px 60px;
+    background-image: radial-gradient(var(--border-base) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+/* Animated Chat Bubbles */
+.message-wrapper {
+    max-width: 55%;
+    margin-bottom: 24px;
+    animation: bubbleEnter 0.5s var(--bezier-snappy) forwards;
+    transform-origin: bottom right;
+}
+
+.message-wrapper.received {
+    transform-origin: bottom left;
+}
+
+.message-bubble {
+    font-size: 16px;
+    padding: 16px 24px;
+    border-radius: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.message-wrapper.sent .message-bubble {
+    border-bottom-right-radius: 6px;
+    background: linear-gradient(135deg, var(--brand-primary), #00d2ff); 
+}
+
+.message-wrapper.received .message-bubble {
+    border-bottom-left-radius: 6px;
+    background-color: var(--bg-app);
+}
+
+.message-bubble:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* ============================================================================
+   06. DESKTOP CHAT INPUT ENGINES
+   ============================================================================ */
+.chat-input-area {
+    height: 100px;
+    padding: 0 40px;
+    background-color: rgba(255,255,255,0.8) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.03);
+}
+
+[data-theme="dark"] .chat-input-area {
+    background-color: rgba(30,30,30,0.8) !important;
+}
+
+.chat-input {
+    height: 60px;
+    border-radius: 30px !important;
+    padding: 0 30px !important;
+    font-size: 16px;
+    background-color: var(--bg-surface-alt) !important;
+    box-shadow: var(--shadow-inner) !important;
+    transition: all 0.3s var(--bezier-snappy);
+}
+
+.chat-input:focus {
+    background-color: var(--bg-app) !important;
+    box-shadow: 0 10px 30px rgba(0, 149, 246, 0.15), 0 0 0 3px rgba(0, 149, 246, 0.3) !important;
+    transform: translateY(-3px);
+}
+
+.send-btn {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--brand-primary), #00d2ff);
+    color: #fff !important;
+    border-radius: 50%;
+    margin-left: 20px;
+    box-shadow: 0 8px 20px rgba(0, 149, 246, 0.3);
+    transition: all 0.4s var(--bezier-snappy);
+}
+
+.send-btn:hover {
+    transform: scale(1.15) rotate(15deg);
+    box-shadow: 0 15px 30px rgba(0, 149, 246, 0.5);
+}
+
+/* ============================================================================
+   07. PROFILE & EDIT SECTION (CORRECTED)
+   ============================================================================ */
+.profile-header {
+    background-color: transparent !important;
+    padding-top: 60px;
+}
+
+.profile-avatar-large {
+    width: 200px;
+    height: 200px;
+    border: none !important;
+    box-shadow: var(--shadow-float), 0 0 0 8px rgba(0, 149, 246, 0.1);
+    transition: transform 0.5s var(--bezier-snappy);
+}
+
+.profile-avatar-large:hover {
+    transform: scale(1.05) rotate(3deg);
+}
+
+/* Stats Row - Restored to Normal Text Color */
+.profile-stats-row {
+    background-color: var(--bg-app);
+    border-radius: 20px;
+    padding: 20px 40px !important;
+    box-shadow: var(--shadow-sm);
+    margin-top: 20px;
+    transition: transform 0.3s ease;
+}
+
+.profile-stats-row:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-float);
+}
+
+.stat-number {
+    font-size: 32px !important;
+    color: var(--text-primary) !important; /* Reverted to normal color */
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+}
+
+/* Borderless Inputs for Edit Profile */
+.edit-profile-section {
+    background-color: transparent !important;
+    max-width: 700px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.edit-profile-section .form-group input,
+.edit-profile-section .form-group select,
+.edit-profile-section .form-group textarea {
+    background-color: var(--bg-app) !important;
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+    transition: all 0.3s ease;
+}
+
+.edit-profile-section .form-group input:focus,
+.edit-profile-section .form-group textarea:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 149, 246, 0.15) !important;
+}
+
+/* PERFECTLY CENTERED SAVE BUTTON (Former Style) */
+.edit-profile-section .form-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-top: 40px !important;
+    width: 100% !important;
+}
+
+/* Hide the Cancel Button Completely */
+#cancel-edit-btn {
+    display: none !important;
+}
+
+/* Save Button back to normal style but centered */
+#save-profile-btn {
+    width: 100% !important;
+    max-width: 300px !important;
+    flex: none !important; 
+    height: auto;
+    border-radius: var(--radius-md); /* Normal radius */
+    background: var(--brand-primary); /* Normal background */
+    box-shadow: none;
+    transition: background-color var(--transition-fast);
+}
+
+#save-profile-btn:hover {
+    background-color: var(--brand-primary-hover);
+    transform: none; /* Removed crazy scale animation */
+    box-shadow: none;
+}
+
+/* Edit / Share Buttons matching identically */
+#edit-profile-btn, 
+#share-profile-btn {
+    flex: 1;
+    max-width: 160px;
+    /* They naturally inherit .btn-secondary from the main stylesheet */
+}
+
+/* ============================================================================
+   08. DESKTOP SETTINGS SLIDE-OVER
+   ============================================================================ */
+.slide-over-menu {
+    grid-area: main;
+    right: -100%;
+    border-radius: 0 var(--desktop-radius-huge) var(--desktop-radius-huge) 0;
+    box-shadow: -20px 0 50px rgba(0,0,0,0.1);
+}
+
+.settings-item {
+    margin: 10px 40px;
+    border-radius: 16px;
+    background-color: var(--bg-app);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    transition: all 0.2s ease;
+}
+
+.settings-item:hover {
+    transform: translateX(10px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* ============================================================================
+   09. AUTHENTICATION DESKTOP OVERLAY
+   ============================================================================ */
+#auth-screen, #setup-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 9999;
+    background: radial-gradient(circle at center, var(--bg-surface-alt), var(--bg-canvas));
+}
+
+.auth-box {
+    width: 500px;
+    padding: 60px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(30px);
+    border-radius: 30px;
+    border: none !important;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.1), inset 0 2px 20px rgba(255,255,255,0.5);
+    animation: authPop 0.8s var(--bezier-snappy) forwards;
+}
+
+[data-theme="dark"] .auth-box {
+    background: rgba(20, 20, 20, 0.8);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 2px 20px rgba(255,255,255,0.02);
+}
+
+/* ============================================================================
+   10. ADVANCED HARDWARE-ACCELERATED KEYFRAMES
+   ============================================================================ */
+@keyframes appEntrance {
+    0% { opacity: 0; transform: perspective(1000px) rotateX(5deg) scale(0.95) translateY(30px); }
+    100% { opacity: 1; transform: perspective(1000px) rotateX(0deg) scale(1) translateY(0); }
+}
+
+@keyframes bubbleEnter {
+    0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes authPop {
+    0% { opacity: 0; transform: scale(0.8) translateY(50px); filter: blur(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+    background: rgba(0,0,0,0.1); 
+    border-radius: 10px; 
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-primary); }
+
+/* End of Elite Desktop Override */
